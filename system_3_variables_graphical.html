@@ -1,0 +1,312 @@
+
+<style>
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.panel{background:var(--surface-1);border:0.5px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.badge{font-size:12px;padding:3px 10px;border-radius:var(--radius);font-weight:500;display:inline-block}
+.bp{background:#E6F1FB;color:#0C447C}.bq{background:#FAECE7;color:#712B13}.br{background:#E1F5EE;color:#085041}
+.row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.lbl{font-size:12px;color:var(--text-secondary);min-width:18px;text-align:center}
+.val{font-size:12px;font-weight:500;min-width:22px;text-align:right;color:var(--text-primary)}
+.eqd{font-size:12px;color:var(--text-muted);margin-top:2px;min-height:16px}
+.result{border-radius:var(--radius);padding:10px 14px;font-size:13px;margin-top:8px}
+.r-u{background:var(--bg-success);color:var(--text-success);border:0.5px solid var(--border-success)}
+.r-n{background:var(--bg-danger);color:var(--text-danger);border:0.5px solid var(--border-danger)}
+.r-i{background:var(--bg-warning);color:var(--text-warning);border:0.5px solid var(--border-warning)}
+.ctq{background:var(--surface-1);border-left:3px solid var(--border-accent);border-radius:0 var(--radius) var(--radius) 0;padding:10px 14px;margin-top:10px;font-size:13px;color:var(--text-secondary)}
+.ctq strong{color:var(--text-primary);display:block;margin-bottom:4px}
+.step{background:var(--surface-1);border:0.5px solid var(--border);border-radius:var(--radius);padding:8px 12px;margin-bottom:6px;font-size:12px}
+.step-title{font-weight:500;color:var(--text-primary);margin-bottom:4px;font-size:12px}
+.step-math{font-family:var(--font-mono,monospace);color:var(--text-secondary);font-size:11px;line-height:1.6}
+canvas{display:block;border-radius:10px;border:0.5px solid var(--border);width:100%;cursor:grab}
+canvas:active{cursor:grabbing}
+.pbtn{font-size:12px;padding:5px 12px;border-radius:var(--radius);border:0.5px solid var(--border-strong);background:var(--surface-2);color:var(--text-secondary);cursor:pointer;transition:all .15s}
+.pbtn:hover{background:var(--surface-1);color:var(--text-primary)}
+.pbtn.active{border-color:var(--border-accent);background:var(--bg-accent);color:var(--text-accent)}
+</style>
+
+<h2 class="sr-only">Interactive 3D system of three equations with three variables — drag to rotate, use sliders to change planes</h2>
+
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+  <button class="pbtn active" onclick="setPreset('unique',this)">One solution</button>
+  <button class="pbtn" onclick="setPreset('none',this)">No solution</button>
+  <button class="pbtn" onclick="setPreset('infinite',this)">Infinite solutions</button>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:10px">
+  <div class="panel">
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><span class="badge bp">Plane 1</span><span style="font-size:11px;color:var(--text-muted)">ax+by+cz=d</span></div>
+    <div class="row"><span class="lbl">a</span><input type="range" min="-3" max="3" step="1" value="1" id="a1" oninput="go()" style="flex:1"><span class="val" id="a1v">1</span></div>
+    <div class="row"><span class="lbl">b</span><input type="range" min="-3" max="3" step="1" value="1" id="b1" oninput="go()" style="flex:1"><span class="val" id="b1v">1</span></div>
+    <div class="row"><span class="lbl">c</span><input type="range" min="-3" max="3" step="1" value="1" id="c1" oninput="go()" style="flex:1"><span class="val" id="c1v">1</span></div>
+    <div class="row"><span class="lbl">d</span><input type="range" min="-6" max="6" step="1" value="6" id="d1" oninput="go()" style="flex:1"><span class="val" id="d1v">6</span></div>
+    <div class="eqd" id="eq1"></div>
+  </div>
+  <div class="panel">
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><span class="badge bq">Plane 2</span><span style="font-size:11px;color:var(--text-muted)">ax+by+cz=d</span></div>
+    <div class="row"><span class="lbl">a</span><input type="range" min="-3" max="3" step="1" value="2" id="a2" oninput="go()" style="flex:1"><span class="val" id="a2v">2</span></div>
+    <div class="row"><span class="lbl">b</span><input type="range" min="-3" max="3" step="1" value="-1" id="b2" oninput="go()" style="flex:1"><span class="val" id="b2v">-1</span></div>
+    <div class="row"><span class="lbl">c</span><input type="range" min="-3" max="3" step="1" value="1" id="c2" oninput="go()" style="flex:1"><span class="val" id="c2v">1</span></div>
+    <div class="row"><span class="lbl">d</span><input type="range" min="-6" max="6" step="1" value="3" id="d2" oninput="go()" style="flex:1"><span class="val" id="d2v">3</span></div>
+    <div class="eqd" id="eq2"></div>
+  </div>
+  <div class="panel">
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><span class="badge br">Plane 3</span><span style="font-size:11px;color:var(--text-muted)">ax+by+cz=d</span></div>
+    <div class="row"><span class="lbl">a</span><input type="range" min="-3" max="3" step="1" value="1" id="a3" oninput="go()" style="flex:1"><span class="val" id="a3v">1</span></div>
+    <div class="row"><span class="lbl">b</span><input type="range" min="-3" max="3" step="1" value="-1" id="b3" oninput="go()" style="flex:1"><span class="val" id="b3v">-1</span></div>
+    <div class="row"><span class="lbl">c</span><input type="range" min="-3" max="3" step="1" value="2" id="c3" oninput="go()" style="flex:1"><span class="val" id="c3v">2</span></div>
+    <div class="row"><span class="lbl">d</span><input type="range" min="-6" max="6" step="1" value="5" id="d3" oninput="go()" style="flex:1"><span class="val" id="d3v">5</span></div>
+    <div class="eqd" id="eq3"></div>
+  </div>
+</div>
+
+<canvas id="cv" height="340"></canvas>
+
+<div id="res" class="result r-u" style="margin-bottom:10px"></div>
+
+<div style="font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:8px">Step-by-step solution (elimination method)</div>
+<div id="steps"></div>
+
+<div class="ctq"><strong>Critical thinking question</strong><span id="ctq"></span></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+let scene, camera, renderer, planes=[], axes=[], ptMesh, labelDiv;
+let isDragging=false, prevMouse={x:0,y:0}, rotX=0.4, rotY=0.5;
+
+function initThree(){
+  const cv=document.getElementById('cv');
+  const W=cv.clientWidth||660; cv.width=W; cv.height=340;
+  scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(45,W/340,0.1,100);
+  camera.position.set(0,0,10);
+  renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  renderer.setSize(W,340);
+  renderer.setClearColor(0x000000,0);
+
+  const al=new THREE.AmbientLight(0xffffff,0.7);
+  scene.add(al);
+  const dl=new THREE.DirectionalLight(0xffffff,0.5);
+  dl.position.set(5,5,5);
+  scene.add(dl);
+
+  const axMat=[
+    new THREE.LineBasicMaterial({color:0xe34948}),
+    new THREE.LineBasicMaterial({color:0x1D9E75}),
+    new THREE.LineBasicMaterial({color:0x378ADD})
+  ];
+  [[1,0,0],[0,1,0],[0,0,1]].forEach((d,i)=>{
+    const g=new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-4*d[0],-4*d[1],-4*d[2]),
+      new THREE.Vector3(4*d[0],4*d[1],4*d[2])
+    ]);
+    const l=new THREE.Line(g,axMat[i]);
+    scene.add(l);
+  });
+
+  cv.addEventListener('mousedown',e=>{isDragging=true;prevMouse={x:e.clientX,y:e.clientY};});
+  window.addEventListener('mouseup',()=>isDragging=false);
+  window.addEventListener('mousemove',e=>{
+    if(!isDragging)return;
+    rotY+=(e.clientX-prevMouse.x)*0.01;
+    rotX+=(e.clientY-prevMouse.y)*0.01;
+    rotX=Math.max(-1.4,Math.min(1.4,rotX));
+    prevMouse={x:e.clientX,y:e.clientY};
+    renderScene();
+  });
+  cv.addEventListener('touchstart',e=>{isDragging=true;prevMouse={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});
+  window.addEventListener('touchend',()=>isDragging=false);
+  window.addEventListener('touchmove',e=>{
+    if(!isDragging)return;
+    rotY+=(e.touches[0].clientX-prevMouse.x)*0.012;
+    rotX+=(e.touches[0].clientY-prevMouse.y)*0.012;
+    rotX=Math.max(-1.4,Math.min(1.4,rotX));
+    prevMouse={x:e.touches[0].clientX,y:e.touches[0].clientY};
+    renderScene();
+  },{passive:true});
+}
+
+function makePlane(a,b,c,d,color,opacity){
+  const normal=new THREE.Vector3(a,b,c).normalize();
+  const geo=new THREE.PlaneGeometry(5,5,1,1);
+  const mat=new THREE.MeshPhongMaterial({color,opacity,transparent:true,side:THREE.DoubleSide,depthWrite:false});
+  const mesh=new THREE.Mesh(geo,mat);
+  const dist=(a||b||c)?d/Math.sqrt(a*a+b*b+c*c):0;
+  mesh.position.copy(normal.clone().multiplyScalar(dist));
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),normal.length()>0?normal:new THREE.Vector3(0,0,1));
+  return mesh;
+}
+
+function renderScene(){
+  const pivot=new THREE.Group();
+  pivot.rotation.x=rotX;
+  pivot.rotation.y=rotY;
+  planes.forEach(p=>pivot.add(p));
+  if(ptMesh) pivot.add(ptMesh);
+  scene.children=scene.children.filter(c=>c.isLight||c.isLine);
+  scene.add(pivot);
+  renderer.render(scene,camera);
+  planes.forEach(p=>pivot.remove(p));
+  if(ptMesh) pivot.remove(ptMesh);
+  scene.remove(pivot);
+  scene.add(...planes);
+  if(ptMesh) scene.add(ptMesh);
+  const pivot2=new THREE.Group();
+  pivot2.rotation.x=rotX; pivot2.rotation.y=rotY;
+  planes.forEach(p=>pivot2.add(p));
+  if(ptMesh) pivot2.add(ptMesh);
+  scene.children=scene.children.filter(c=>c.isLight||c.isLine);
+  scene.add(pivot2);
+  renderer.render(scene,camera);
+}
+
+function updateScene(coeffs, sol){
+  planes.forEach(p=>scene.remove(p)); planes=[];
+  if(ptMesh){scene.remove(ptMesh);ptMesh=null;}
+  const colors=[0x378ADD,0xD85A30,0x1D9E75];
+  coeffs.forEach(([a,b,c,d],i)=>{
+    const p=makePlane(a,b,c,d,colors[i],0.35);
+    planes.push(p); scene.add(p);
+  });
+  if(sol){
+    const sg=new THREE.SphereGeometry(0.18,16,16);
+    const sm=new THREE.MeshPhongMaterial({color:0xFFAA00});
+    ptMesh=new THREE.Mesh(sg,sm);
+    ptMesh.position.set(sol[0],sol[1],sol[2]);
+    scene.add(ptMesh);
+  }
+  renderScene();
+}
+
+function det3(m){
+  return m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])
+        -m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])
+        +m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+}
+
+function solve(a1,b1,c1,d1,a2,b2,c2,d2,a3,b3,c3,d3){
+  const D=det3([[a1,b1,c1],[a2,b2,c2],[a3,b3,c3]]);
+  if(Math.abs(D)<0.0001) return null;
+  const x=det3([[d1,b1,c1],[d2,b2,c2],[d3,b3,c3]])/D;
+  const y=det3([[a1,d1,c1],[a2,d2,c2],[a3,d3,c3]])/D;
+  const z=det3([[a1,b1,d1],[a2,b2,d2],[a3,b3,d3]])/D;
+  return [Math.round(x*100)/100, Math.round(y*100)/100, Math.round(z*100)/100];
+}
+
+function fmtN(n){ return n===Math.round(n)?n.toString():n.toFixed(2); }
+
+function eqStr(a,b,c,d){
+  let s='';
+  const terms=[[a,'x'],[b,'y'],[c,'z']];
+  let first=true;
+  terms.forEach(([v,l])=>{
+    if(v===0)return;
+    if(first){ s+=v===1?l:v===-1?'-'+l:v+l; first=false; }
+    else{ s+=v>0?' + '+(v===1?l:v+l):' - '+(v===-1?l:Math.abs(v)+l); }
+  });
+  if(first) s='0';
+  return s+' = '+d;
+}
+
+function buildSteps(a1,b1,c1,d1,a2,b2,c2,d2,a3,b3,c3,d3,sol){
+  const D=det3([[a1,b1,c1],[a2,b2,c2],[a3,b3,c3]]);
+  let html='';
+
+  html+=`<div class="step"><div class="step-title">Step 1 — Write the system</div><div class="step-math">`;
+  html+=`Eq1: ${eqStr(a1,b1,c1,d1)}<br>Eq2: ${eqStr(a2,b2,c2,d2)}<br>Eq3: ${eqStr(a3,b3,c3,d3)}</div></div>`;
+
+  html+=`<div class="step"><div class="step-title">Step 2 — Set up coefficient matrix &amp; find determinant D</div><div class="step-math">`;
+  html+=`|${a1}  ${b1}  ${c1}|<br>|${a2}  ${b2}  ${c2}| → D = ${fmtN(Math.round(D*100)/100)}<br>|${a3}  ${b3}  ${c3}|</div></div>`;
+
+  if(Math.abs(D)<0.0001){
+    html+=`<div class="step"><div class="step-title">Step 3 — Interpret D = 0</div><div class="step-math">When D = 0, Cramer's rule fails.<br>The planes do not meet at a unique point.<br>→ Either no solution or infinite solutions.</div></div>`;
+  } else {
+    const Dx=det3([[d1,b1,c1],[d2,b2,c2],[d3,b3,c3]]);
+    const Dy=det3([[a1,d1,c1],[a2,d2,c2],[a3,d3,c3]]);
+    const Dz=det3([[a1,b1,d1],[a2,b2,d2],[a3,b3,d3]]);
+    html+=`<div class="step"><div class="step-title">Step 3 — Cramer's rule: find Dx, Dy, Dz</div><div class="step-math">`;
+    html+=`Replace each column with constants [${d1},${d2},${d3}]:<br>Dx = ${fmtN(Math.round(Dx*100)/100)},  Dy = ${fmtN(Math.round(Dy*100)/100)},  Dz = ${fmtN(Math.round(Dz*100)/100)}</div></div>`;
+    html+=`<div class="step"><div class="step-title">Step 4 — Solve for x, y, z</div><div class="step-math">`;
+    html+=`x = Dx/D = ${fmtN(Math.round(Dx*100)/100)}/${fmtN(Math.round(D*100)/100)} = <strong>${sol[0]}</strong><br>`;
+    html+=`y = Dy/D = ${fmtN(Math.round(Dy*100)/100)}/${fmtN(Math.round(D*100)/100)} = <strong>${sol[1]}</strong><br>`;
+    html+=`z = Dz/D = ${fmtN(Math.round(Dz*100)/100)}/${fmtN(Math.round(D*100)/100)} = <strong>${sol[2]}</strong></div></div>`;
+    html+=`<div class="step"><div class="step-title">Step 5 — Verify (substitute back)</div><div class="step-math">`;
+    const chk1=a1*sol[0]+b1*sol[1]+c1*sol[2], chk2=a2*sol[0]+b2*sol[1]+c2*sol[2], chk3=a3*sol[0]+b3*sol[1]+c3*sol[2];
+    html+=`Eq1: ${fmtN(Math.round(chk1*100)/100)} = ${d1} ${Math.abs(chk1-d1)<0.01?'✓':'✗'}<br>`;
+    html+=`Eq2: ${fmtN(Math.round(chk2*100)/100)} = ${d2} ${Math.abs(chk2-d2)<0.01?'✓':'✗'}<br>`;
+    html+=`Eq3: ${fmtN(Math.round(chk3*100)/100)} = ${d3} ${Math.abs(chk3-d3)<0.01?'✓':'✗'}</div></div>`;
+  }
+  return html;
+}
+
+const ctqMap={
+  unique:'The three planes meet at one point (the orange dot). What geometric shape would two planes form when they intersect? Why does it take a third plane to narrow that down to a single point?',
+  none:'The planes are arranged so they never all meet at one common point. Can you adjust just one coefficient to make all three planes intersect? What does D=0 tell you about the system?',
+  infinite:'All three planes share a common line — infinite solutions! How is this different from the two-variable case where infinite solutions meant the same line? What does it look like geometrically here?'
+};
+
+function getVals(){
+  const ids=['a1','b1','c1','d1','a2','b2','c2','d2','a3','b3','c3','d3'];
+  return ids.map(id=>parseFloat(document.getElementById(id).value));
+}
+
+function go(){
+  const [a1,b1,c1,d1,a2,b2,c2,d2,a3,b3,c3,d3]=getVals();
+  ['a1','b1','c1','d1','a2','b2','c2','d2','a3','b3','c3','d3'].forEach(id=>{
+    document.getElementById(id+'v').textContent=document.getElementById(id).value;
+  });
+  document.getElementById('eq1').textContent=eqStr(a1,b1,c1,d1);
+  document.getElementById('eq2').textContent=eqStr(a2,b2,c2,d2);
+  document.getElementById('eq3').textContent=eqStr(a3,b3,c3,d3);
+
+  const sol=solve(a1,b1,c1,d1,a2,b2,c2,d2,a3,b3,c3,d3);
+  const D=det3([[a1,b1,c1],[a2,b2,c2],[a3,b3,c3]]);
+
+  const res=document.getElementById('res');
+  let key='unique';
+  if(sol){
+    res.className='result r-u';
+    res.innerHTML='One unique solution — all three planes intersect at the orange point: <strong>x='+sol[0]+', y='+sol[1]+', z='+sol[2]+'</strong>';
+    key='unique';
+  } else if(Math.abs(D)<0.0001){
+    const r1=[a1,b1,c1,d1], r2=[a2,b2,c2,d2], r3=[a3,b3,c3,d3];
+    const isMultiple=(r1.every((v,i)=>Math.abs(v-r2[i])<0.0001)||r1.every((v,i)=>Math.abs(v-r3[i])<0.0001));
+    if(isMultiple){
+      res.className='result r-i';
+      res.innerHTML='Infinite solutions — at least two planes are identical. They share every point in common.';
+      key='infinite';
+    } else {
+      res.className='result r-n';
+      res.innerHTML='No unique solution (D = 0) — the planes do not all meet at one point. The system is inconsistent or dependent.';
+      key='none';
+    }
+  }
+  document.getElementById('ctq').textContent=ctqMap[key];
+  document.getElementById('steps').innerHTML=buildSteps(a1,b1,c1,d1,a2,b2,c2,d2,a3,b3,c3,d3,sol);
+  updateScene([[a1,b1,c1,d1],[a2,b2,c2,d2],[a3,b3,c3,d3]],sol);
+}
+
+const presets={
+  unique:{a1:1,b1:1,c1:1,d1:6,a2:2,b2:-1,c2:1,d2:3,a3:1,b3:-1,c3:2,d3:5},
+  none:{a1:1,b1:1,c1:1,d1:6,a2:1,b2:1,c2:1,d2:4,a3:2,b3:2,c3:2,d3:9},
+  infinite:{a1:1,b1:2,c1:1,d1:4,a2:2,b2:4,c2:2,d2:8,a3:1,b3:2,c3:1,d3:4}
+};
+
+function setPreset(type,btn){
+  document.querySelectorAll('.pbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const p=presets[type];
+  Object.entries(p).forEach(([k,v])=>document.getElementById(k).value=v);
+  go();
+}
+
+initThree();
+go();
+window.addEventListener('resize',()=>{
+  const cv=document.getElementById('cv');
+  const W=cv.clientWidth||660;
+  renderer.setSize(W,340);
+  camera.aspect=W/340;
+  camera.updateProjectionMatrix();
+  renderScene();
+});
+</script>
